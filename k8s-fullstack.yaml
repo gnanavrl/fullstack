@@ -1,0 +1,157 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mongodb
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mongodb
+
+  template:
+    metadata:
+      labels:
+        app: mongodb
+    spec:
+      containers:
+      - name: mongodb
+        image: mongo:7
+        ports:
+        - containerPort: 27017
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongodb-service
+spec:
+  selector:
+    app: mongodb
+  ports:
+  - port: 27017
+    targetPort: 27017
+
+---
+
+# Backend Deployment
+
+## k8s/backend-deployment.yaml
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: backend
+
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+      - name: backend
+        image: santhosh99/beapp:1.0
+        ports:
+        - containerPort: 3000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-service
+spec:
+  selector:
+    app: backend
+  ports:
+  - port: 3000
+    targetPort: 3000
+---
+
+# Frontend Deployment
+
+## k8s/frontend-deployment.yaml
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: frontend
+
+  template:
+    metadata:
+      labels:
+        app: frontend
+
+    spec:
+      containers:
+      - name: frontend
+        image: santhosh/feapp:1.0
+
+        ports:
+        - containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend-service
+spec:
+  type: NodePort
+
+  selector:
+    app: frontend
+
+  ports:
+  - port: 80
+    targetPort: 80
+    nodePort: 30080
+
+
+---
+
+# STEP 7 — DEPLOY TO KUBERNETES
+
+## Apply All Files
+
+# bash
+# kubectl apply -f k8s/
+
+
+---
+
+## Verify Pods
+
+#bash
+#kubectl get pods
+
+#Expected:
+#frontend-xxxxx   Running
+#backend-xxxxx    Running
+#mongodb-xxxxx    Running
+
+
+---
+
+## Verify Services
+#kubectl get svc
+
+#kubectl get pods
+#from pods, get the name of the mongodb pod and execute a shell inside it to verify connectivity
+#kubectl exec -it mongodb-777f5dc6d-xrd4n -- sh
+#connect to mongo shell
+#mongosh or mongo
+#show databases
+#show dbs
+#use demoapp
+#show collections
+#db.demoapp.find().pretty()
+#delete all the messages
+#db.demoapp.deleteMany({})
